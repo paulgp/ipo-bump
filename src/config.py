@@ -70,3 +70,15 @@ def is_perf_delist(dlstcd: int) -> bool:
     return dlstcd == 500 or (520 <= dlstcd <= 584)
 
 CRSP_MONTHLY_MAX = "2024-12-31"  # logged from the live instance, asserted in code
+
+# ---------------------------------------------------------------------------
+# Daily-data reconstruction (issue #3). We pull CRSP DAILY returns and aggregate
+# them up to monthly. Unlike the monthly file, daily CRSP carries a return from
+# the first trading day, so the IPO (event) month is recoverable -- the analysis
+# can start at event month 0 instead of month 1.
+# ---------------------------------------------------------------------------
+DAILY_PULL_MONTHS = 40       # per-firm daily window: offer .. offer+40 months
+                             # (>36 so the 36th event month is fully covered)
+HFREQ_TRADING_DAYS = 63      # high-frequency CAAR horizon (~3 months of trading days)
+DAILY_PULL_BATCH = 1500      # permnos per WRDS query (bounded VALUES-join)
+CRSP_DAILY_MAX = "2024-12-31"
