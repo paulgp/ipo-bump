@@ -1,0 +1,20 @@
+# Credentials — NEVER commit
+.pgpass
+*.pgpass
+.env
+
+# Raw WRDS extracts and raw Ritter files (collaborators supply their own)
+data/raw/
+data/interim/
+data/processed/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/

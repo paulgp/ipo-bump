@@ -1,0 +1,7 @@
+# Python 3.11. Install with:  pip install -r requirements.txt
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+psycopg2-binary>=2.9
+openpyxl>=3.1        # read Ritter .xlsx
+scipy>=1.10          # t-statistics

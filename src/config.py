@@ -1,0 +1,66 @@
+"""Central configuration. The ONLY place with environment-specific paths/params.
+
+No other module should hardcode absolute paths or analysis parameters.
+"""
+from __future__ import annotations
+import os
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Paths (all relative to the repo root so there are no hardcoded absolute paths)
+# ---------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parents[1]
+DATA_RAW = ROOT / "data" / "raw"
+DATA_INTERIM = ROOT / "data" / "interim"
+DATA_PROCESSED = ROOT / "data" / "processed"
+OUTPUT = ROOT / "output"
+for _d in (DATA_RAW, DATA_INTERIM, DATA_PROCESSED, OUTPUT):
+    _d.mkdir(parents=True, exist_ok=True)
+
+# Ritter source file (collaborator downloads this; see README)
+RITTER_FILE = DATA_RAW / "IPO-age.xlsx"
+RITTER_SHEET = "1975-2025"
+RITTER_URL = "https://site.warrington.ufl.edu/ritter/files/IPO-age.xlsx"
+
+# ---------------------------------------------------------------------------
+# WRDS connection — credentials come from a .pgpass file, never from code.
+# Point libpq at the repo-local .pgpass via PGPASSFILE, or rely on ~/.pgpass.
+# ---------------------------------------------------------------------------
+PGPASS = os.environ.get("PGPASSFILE", str(ROOT / ".pgpass"))
+
+
+def wrds_connect():
+    """Return a psycopg2 connection using the .pgpass file (no creds in code)."""
+    import psycopg2
+    with open(PGPASS) as f:
+        # format: host:port:dbname:user:password
+        host, port, dbname, user, pw = f.read().strip().split(":")
+    return psycopg2.connect(host=host, port=port, dbname=dbname,
+                            user=user, password=pw, connect_timeout=120)
+
+
+# ---------------------------------------------------------------------------
+# Analysis parameters (see DECISIONS.md for the rationale behind each)
+# ---------------------------------------------------------------------------
+# Sample period for the long-run BHAR analysis. End at 2021 so every cohort has
+# a full 36-month post-IPO window given CRSP monthly data through 2024-12.
+SAMPLE_START_YEAR = 1975
+SAMPLE_END_YEAR = 2021
+
+HORIZON_MONTHS = 36          # 3-year aftermarket horizon (Loughran-Ritter)
+EVENT_MONTH_START = 1        # accumulate from the month AFTER the IPO month
+                             # (excludes the first-day pop / underpricing)
+
+# Share-code filter: 10/11 = U.S. ordinary common shares (drop ADRs, REITs,
+# closed-end funds, units, foreign).
+SHRCD_KEEP = (10, 11)
+
+# Performance-related delisting handling (Shumway 1997 / Shumway-Warther 1999):
+# if the delisting return is missing for a performance-related delist, impute.
+DLRET_IMPUTE = -0.30
+# CRSP delisting codes treated as performance-related (200=mergers are NOT):
+# 500 and 520-584 are the standard "dropped / liquidation / price too low" set.
+def is_perf_delist(dlstcd: int) -> bool:
+    return dlstcd == 500 or (520 <= dlstcd <= 584)
+
+CRSP_MONTHLY_MAX = "2024-12-31"  # logged from the live instance, asserted in code
