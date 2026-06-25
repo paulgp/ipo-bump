@@ -1,0 +1,7 @@
+step,n_remaining,n_dropped,why
+raw rows in IPO-age,16030,,
+valid offer date,16030,0,unparseable offer date dropped
+has CRSP permno,14998,1032,Ritter has no CRSP permno (private/withdrawn/unmatched by Ritter)
+drop ADRs,14399,599,ADR flag == 2
+offer year 1975-2021,14096,303,need 36m post-IPO; CRSP monthly ends 2024-12
+unique permno (keep earliest),14084,24,24 rows shared a permno; kept earliest offer date

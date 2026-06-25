@@ -1,0 +1,5 @@
+step,n_remaining,n_dropped,why
+events from stage 1,14084,,
+permno present in CRSP,14080,4,Ritter permno not found in crsp.msenames
+one name record per permno,14080,,chose record covering offer date (else nearest)
+"shrcd in {10,11}",11283,2797,drop ADR/REIT/units/CEF/foreign (non-common share codes)

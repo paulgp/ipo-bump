@@ -1,0 +1,9 @@
+Events entering match (stage 1)        : 14084
+Permno present in CRSP                 : 14084
+After shrcd in {10,11} (final sample)  : 11283
+Match key                             : permno (supplied by Ritter, validated to exist in CRSP)
+Ritter rows carrying a CUSIP          : 2145 (19.0%) -- CUSIP is sparse, used only to validate
+  6-char issuer-CUSIP agreement | CUSIP present : 95.618%
+  8-char CUSIP agreement       | CUSIP present : 77.949%  (8-char differs mainly in the 2-digit issue number)
+Exchange (exchcd) distribution        : {3: 9405, 1: 1496, 2: 370, 0: 5, 4: 5, 5: 1, 33: 1}
+Share code (shrcd) distribution       : {11: 10041, 10: 1242}
