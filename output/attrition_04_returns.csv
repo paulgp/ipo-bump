@@ -1,0 +1,4 @@
+step,n_remaining,n_dropped,why
+matched events (stage 2),11283,,
+first CRSP price >= $5,10122,1161,penny-stock screen (proxy for offer price >= $5; first |prc|)
+firms with >=1 aftermarket month,10101,,have at least one return in event months 1..36
