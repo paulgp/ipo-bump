@@ -1,6 +1,99 @@
 \documentclass{article}
 \usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Long-Run Abnormal Returns After IPOs}
+\author{IPO Bump Analysis}
+\date{June 2026}
+
 \begin{document}
-Hello world
-\includegraphics{output/ipo_bhar_figure.png}
+\maketitle
+
+\begin{abstract}
+We estimate long-run abnormal returns for 10,101 U.S. common-stock IPOs over
+1975--2021, using Jay Ritter's IPO event sample matched to CRSP. The mean
+three-year buy-and-hold abnormal return (BHAR) relative to the CRSP
+value-weighted market is $-19.7\%$ (skewness-adjusted $t = -7.18$), with a
+median of $-55.7\%$ and 70.5\% of IPOs underperforming the market. The result
+is a clear instance of the new-issues puzzle and is robust to benchmark choice,
+horizon convention, and to reconstructing the analysis from CRSP daily data.
+\end{abstract}
+
+\section{Headline result}
+
+Our event sample is the set of U.S. common-stock IPOs in Jay Ritter's
+\texttt{IPO-age} file, matched to CRSP by permno ($N = 10{,}101$ IPOs,
+1975--2021). We measure abnormal returns over event months 1--36 (the IPO month
+is excluded, since CRSP does not compute a return for the first partial month),
+benchmarked against the CRSP value-weighted market, with delisting returns
+incorporated.
+
+The mean three-year buy-and-hold abnormal return is
+\[
+  \text{BHAR}_{36} = -19.7\% \qquad (t_{\text{skew-adj}} = -7.18,\ \text{bootstrap 95\% CI } [-23.2\%,\ -16.1\%]).
+\]
+The median is $-55.7\%$ and 70.5\% of IPOs underperform. In levels, the average
+IPO returns 22.6\% over three years versus 42.3\% for the market, a wealth
+relative of 0.86.
+
+\section{Results}
+
+Table~\ref{tab:main} reports the headline estimate alongside robustness
+variants. The negative mean survives an equal-weighted benchmark, a realized
+(rather than fixed 36-month) horizon, a survivors-only sample, and the
+VC-backed / non-VC split. The additive CAR measure is less negative
+($-17.8\%$) because summing monthly abnormal returns does not compound the
+losses of the typical declining IPO.
+
+\begin{table}[h]
+\centering
+\caption{Three-year IPO abnormal returns. Event months 1--36, CRSP
+value-weighted benchmark unless noted. $N = 10{,}101$ except where the sample
+is restricted.}
+\label{tab:main}
+\begin{tabular}{lrrrr}
+\toprule
+Sample & $N$ & Mean BHAR & Median BHAR & $t_{\text{skew-adj}}$ \\
+\midrule
+BHAR vs.\ VW market (primary)        & 10{,}101 & $-19.7\%$ & $-55.7\%$ & $-7.18$ \\
+BHAR vs.\ EW market                  & 10{,}101 & $-9.6\%$  & $-49.2\%$ & $-4.41$ \\
+BHAR vs.\ VW, realized horizon       & 10{,}101 & $-19.1\%$ & $-55.6\%$ & $-7.03$ \\
+CAR vs.\ VW market (sum of monthly)  & 10{,}101 & $-17.8\%$ & $-9.2\%$  & $-14.89$ \\
+BHAR vs.\ VW, survivors to 36m       &  7{,}953 & $-17.8\%$ & $-58.1\%$ & $-5.94$ \\
+BHAR vs.\ VW, VC-backed              &  3{,}159 & $-15.8\%$ & $-63.9\%$ & $-3.56$ \\
+BHAR vs.\ VW, non-VC                 &  6{,}942 & $-21.4\%$ & $-49.5\%$ & $-5.62$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Validation against Ritter}
+
+Our event universe tracks Ritter's published series almost one-for-one: the
+correlation of our annual sample size with his ``net'' IPO count is 0.96, and
+our screen (U.S.\ common stock, first price $\geq \$5$) sits sensibly between
+his restrictive net count (9,199) and his gross count (15,905). Ritter's
+first-day underpricing is, by construction, absent from CRSP monthly data---the
+offer-to-first-close pop is not in CRSP's \texttt{ret}---which is precisely why
+our long-run window starts at month 1. The underpricing is thus cleanly
+separated from, and does not contaminate, the long-run headline.
+
+\section{Daily-data reconstruction}
+
+Reconstructing the analysis from CRSP \emph{daily} returns (aggregated to
+monthly) reproduces the headline: over the same months 1--36 window the daily
+path gives a mean BHAR of $-20.0\%$ versus $-19.7\%$ from the monthly data.
+Daily data additionally recovers the IPO month itself (which the monthly file
+cannot measure); including months 0--36 gives $-20.5\%$, a nudge rather than a
+reversal. The recovered IPO-month return averages only $+1.5\%$, so the
+new-issues puzzle is unchanged.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{output/ipo_bhar_figure.png}
+\caption{Three-year buy-and-hold abnormal returns for IPOs versus the CRSP
+value-weighted market.}
+\end{figure}
+
 \end{document}
