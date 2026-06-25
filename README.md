@@ -30,6 +30,8 @@ summing returns does not compound the typical IPO's losses (firm-level corr ≈ 
 4. Computes delisting-adjusted, event-time buy-and-hold abnormal returns over months 1–36.
 5. Produces the BHAR results table and figure with skewness-adjusted and bootstrap inference.
 6. Runs a companion cumulative-abnormal-return (CAR/CAAR) analysis with its own table/figure.
+7. Validates the constructed measures against Ritter's own published series (`IPOALL.xlsx`):
+   IPO counts and first-day initial returns (see "Validation against Ritter" below).
 
 Method choices (BHAR vs CAR, benchmark, windows, delisting, matching) are each argued in
 [`DECISIONS.md`](DECISIONS.md); a stage-by-stage narrative is in [`LOG.md`](LOG.md); and a
@@ -73,6 +75,28 @@ Ritter's IPO-age file already contains a `CRSP Perm` (permno) for each IPO, so w
 
 CUSIP is sparse in Ritter (so it is not the key), but **conditional on Ritter carrying a
 CUSIP, 6-char issuer agreement with CRSP is 95.6%**, confirming the permnos are correct.
+
+## Validation against Ritter's published measures (issue #1)
+Jay Ritter publishes his own constructed IPO measures in `IPOALL.xlsx` (monthly IPO counts
+and average **first-day** returns). Stage 7 (`src/s07_validate_ritter.py`) checks ours
+against his; full numbers in [`output/ritter_validation_table.md`](output/ritter_validation_table.md).
+
+- **Event universe — validated.** Our final sample of 10,101 IPOs (1975–2021) is bracketed
+  by Ritter's restrictive **net** count (9,199) and **gross** count (15,905), and the
+  *year-by-year* counts track his almost one-for-one: **corr = 0.96** vs the net count
+  (0.96 vs gross). We picked up the right events.
+- **First-day initial returns — not recoverable from CRSP monthly data, by construction.**
+  In the IPO month, 95.7% of our firms have a CRSP closing price but only 0.1% have a CRSP
+  monthly *return*: CRSP does not compute the first partial-month return (no prior
+  month-end base price, and the offer price is not used), so the offer→first-close "pop"
+  that *is* Ritter's first-day return is absent from `ret`. Our nearest measure, the first
+  full aftermarket month (event month 1), averages 1.6% vs Ritter's 17.3% first-day average
+  (annual corr 0.38). This is precisely the "CRSP issue" anticipated in the request — and
+  exactly why the long-run analysis excludes the IPO month and starts at month 1. The
+  underpricing pop sits outside our window, so it neither inflates nor contaminates the
+  −19.7% three-year BHAR headline.
+
+![Validation against Ritter](output/ritter_validation_figure.png)
 
 ## What I'm least sure about (most likely to change the result)
 1. **Benchmark = market, not a size/B-M matched firm.** IPOs are small, high-growth firms;

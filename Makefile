@@ -15,7 +15,8 @@ all:
 	$(PY) -m src.s04_compute_returns
 	$(PY) -m src.s05_results
 	$(PY) -m src.s06_car_analysis
-	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/*.png"
+	$(PY) -m src.s07_validate_ritter
+	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/ritter_validation_table.md (issue #1), output/*.png"
 
 deps:
 	pip install -r requirements.txt

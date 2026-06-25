@@ -87,6 +87,21 @@
 - Outputs: `output/car_table.{csv,md}`, `output/ipo_car_figure.png`. Both abnormal-return
   measures agree on the sign and rough magnitude of the long-run underperformance.
 
+## Stage 7 — validate constructed measures against Ritter (issue #1)
+- Validates what we built against Ritter's own published series in `IPOALL.xlsx` (monthly
+  IPO counts + average first-day returns). s00 now also auto-downloads `IPOALL.xlsx`.
+- **Counts: validated.** Our final sample (10,101) is bracketed by Ritter's net (9,199) and
+  gross (15,905) counts, and the year-by-year counts track his: corr 0.96 vs net, 0.96 vs
+  gross. Confirms the event universe is right.
+- **First-day returns: structurally unrecoverable from CRSP monthly data.** In the IPO
+  month, 95.7% of firms have a CRSP price but only 0.1% have a CRSP monthly return — CRSP
+  does not compute the first partial-month return (no prior base price; offer price unused),
+  so Ritter's offer→first-close pop is simply not in `ret`. Our nearest measure (event
+  month 1) averages 1.6% vs Ritter's 17.3% first-day (annual corr 0.38). This is the "CRSP
+  issue" the request anticipated and exactly why the long-run study starts at month 1; the
+  underpricing pop is outside our window and does not touch the −19.7% headline.
+- Outputs: `output/ritter_validation_table.{csv,md}`, `output/ritter_validation_figure.png`.
+
 ## Open questions / things I'd check with more time
 - Style (size×B/M) matched-firm benchmark instead of the market (needs Compustat). Likely
   makes underperformance somewhat larger. This is the top reviewer item.

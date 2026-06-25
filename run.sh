@@ -16,4 +16,5 @@ echo "== Stage 3: pull CRSP returns =="      ; python3 -m src.s03_pull_crsp
 echo "== Stage 4: compute BHAR/CAR =="       ; python3 -m src.s04_compute_returns
 echo "== Stage 5: BHAR table + figure =="     ; python3 -m src.s05_results
 echo "== Stage 6: CAR analysis =="            ; python3 -m src.s06_car_analysis
-echo "== DONE. See output/results_table.md (BHAR), output/car_table.md (CAR), and the figures =="
+echo "== Stage 7: validate vs Ritter =="      ; python3 -m src.s07_validate_ritter
+echo "== DONE. See output/results_table.md (BHAR), output/car_table.md (CAR), output/ritter_validation_table.md (issue #1), and the figures =="

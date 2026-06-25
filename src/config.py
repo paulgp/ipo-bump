@@ -22,6 +22,12 @@ RITTER_FILE = DATA_RAW / "IPO-age.xlsx"
 RITTER_SHEET = "1975-2025"
 RITTER_URL = "https://site.warrington.ufl.edu/ritter/files/IPO-age.xlsx"
 
+# Ritter's published monthly IPO series (counts + average first-day returns).
+# Used by s07 to validate our constructed measures against Ritter's own.
+RITTER_IPOALL_FILE = DATA_RAW / "IPOALL.xlsx"
+RITTER_IPOALL_SHEET = "IPOALL"
+RITTER_IPOALL_URL = "https://site.warrington.ufl.edu/ritter/files/IPOALL.xlsx"
+
 # ---------------------------------------------------------------------------
 # WRDS connection — credentials come from a .pgpass file, never from code.
 # Point libpq at the repo-local .pgpass via PGPASSFILE, or rely on ~/.pgpass.
