@@ -1,0 +1,4 @@
+step,n_remaining,n_dropped,why
+matched events (stage 2),11283,,
+first daily CRSP price >= $5,10233,1050,"penny screen (first daily |prc|), mirrors the monthly analysis"
+firms with >=1 traded event month,10231,,have at least one daily-aggregated monthly return in months 0..36

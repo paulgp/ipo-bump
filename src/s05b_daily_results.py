@@ -112,8 +112,9 @@ def main():
         f"monthly file), but it averages just **{day1_mean:.1f}%** against Ritter's "
         f"**{rit_mean:.1f}%** first-day average (annual corr {corr_day1:.2f}). CRSP does "
         "not contain the offer price, and the underpricing pop is largely the overnight "
-        "offer->open move CRSP never sees; its first-day `ret` is roughly the open->close "
-        "change. **So daily data recovers the IPO month and the aftermarket, but matching "
+        "offer->open move CRSP never sees: CRSP records only the first *secondary-market* "
+        "return (open-to-close-type), not the offer-to-open jump. **So daily data recovers "
+        "the IPO month and the aftermarket, but matching "
         "Ritter's first-day underpricing still requires his offer-price-based returns.**",
         "- This sharpens the #1 finding: the monthly file misses the IPO month entirely; "
         "daily recovers the month but not the first-day pop. Either way the underpricing "
@@ -145,7 +146,7 @@ def main():
     ax1.plot(path["td"], path["mean_caar"] * 100, color="C3", lw=2)
     ax1.axhline(0, color="0.7", lw=0.8)
     ax1.set_title(f"Daily event-time CAAR, first {C.HFREQ_TRADING_DAYS} trading days")
-    ax1.set_xlabel("trading day since first trade (day 0 = first trade)")
+    ax1.set_xlabel("trading day since first CRSP return (day 0 = first return)")
     ax1.set_ylabel("mean cumulative abnormal return (%)")
 
     # right: BHAR comparison bars
@@ -155,13 +156,12 @@ def main():
     colors = ["C0", "C2", "C3"]
     bars = ax2.bar(labels, vals, color=colors)
     ax2.axhline(0, color="0.5", lw=0.8)
-    ax2.set_title("Mean 3-year BHAR vs VW market")
     ax2.set_ylabel("mean BHAR (%)")
     for b, v in zip(bars, vals):
-        ax2.text(b.get_x() + b.get_width() / 2, v - 1.0, f"{v:.1f}%",
-                 ha="center", va="top", color="white", fontsize=10, fontweight="bold")
-    ax2.text(0.5, 0.04, "daily (1-36) reproduces monthly;\n(0-36) adds the IPO month",
-             transform=ax2.transAxes, ha="center", va="bottom", fontsize=8.5, color="0.3")
+        ax2.text(b.get_x() + b.get_width() / 2, v + 0.4, f"{v:.1f}%",
+                 ha="center", va="bottom", color="white", fontsize=10, fontweight="bold")
+    ax2.set_title("Mean 3-year BHAR vs VW market\n"
+                  "(daily 1-36 reproduces monthly; 0-36 adds the IPO month)", fontsize=11)
 
     fig.suptitle("IPO long-run returns rebuilt from daily CRSP data (issue #3)", fontsize=13)
     fig.tight_layout()

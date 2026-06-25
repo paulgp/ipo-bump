@@ -102,6 +102,28 @@
   underpricing pop is outside our window and does not touch the −19.7% headline.
 - Outputs: `output/ritter_validation_table.{csv,md}`, `output/ritter_validation_figure.png`.
 
+## Stages 3b/4b/5b — daily-data reconstruction (issue #3)
+- Motivated by #1 (monthly file has no IPO-month return). Pull CRSP **daily** returns
+  (`crsp.dsf`) bounded per-firm to [offer−5d, offer+40mo] via a batched VALUES-join
+  (~8.5M rows, 11.3k permnos) plus the daily index (`crsp.dsi`); aggregate daily→monthly
+  and rebuild BHAR/CAR.
+- **Consistency check passes:** daily→monthly over months 1–36 gives mean BHAR −20.0% vs
+  the monthly analysis's −19.7% (|gap| 0.3pp) — the daily pull/aggregation is sound.
+- **IPO month recovered:** months 0–36 mean BHAR = −20.5% (IPO-month return averages +1.5%).
+  The result is unchanged; the puzzle is robust to including the first month.
+- **High-frequency:** daily event-time CAAR rises to +2.6% over the first 63 trading days
+  (early post-IPO drift), consistent with the slightly positive monthly CAAR in months 1–3.
+- **First-day underpricing still not recoverable from CRSP**, even daily: CRSP has no offer
+  price and the pop is mostly the overnight offer→open move. CRSP's first secondary-market
+  return averages 0.5% vs Ritter's 17.3% (annual corr 0.33). Matching Ritter's first-day
+  return needs his offer-price data.
+- Gotcha fixed during build: CRSP often leaves the very first calendar trading day's return
+  missing (no prior base price), so the trading-day index for initial returns must be built
+  on the **non-null** return series — otherwise a leading NaN poisons `np.prod` and the
+  first-day/-week/-month returns come back almost entirely missing.
+- Outputs: `output/daily_results_table.{csv,md}`, `output/ipo_daily_figure.png`,
+  `output/attrition_04b_daily.csv`; processed `firm_bhar_daily.parquet`, `daily_caar_path.parquet`.
+
 ## Open questions / things I'd check with more time
 - Style (size×B/M) matched-firm benchmark instead of the market (needs Compustat). Likely
   makes underperformance somewhat larger. This is the top reviewer item.

@@ -12,11 +12,14 @@ all:
 	$(PY) -m src.s01_load_ritter
 	$(PY) -m src.s02_match_crsp
 	$(PY) -m src.s03_pull_crsp
+	$(PY) -m src.s03b_pull_crsp_daily
 	$(PY) -m src.s04_compute_returns
+	$(PY) -m src.s04b_compute_returns_daily
 	$(PY) -m src.s05_results
+	$(PY) -m src.s05b_daily_results
 	$(PY) -m src.s06_car_analysis
 	$(PY) -m src.s07_validate_ritter
-	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/ritter_validation_table.md (issue #1), output/*.png"
+	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/daily_results_table.md (issue #3), output/ritter_validation_table.md (issue #1), output/*.png"
 
 deps:
 	pip install -r requirements.txt

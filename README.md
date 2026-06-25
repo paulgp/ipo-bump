@@ -32,6 +32,10 @@ summing returns does not compound the typical IPO's losses (firm-level corr ≈ 
 6. Runs a companion cumulative-abnormal-return (CAR/CAAR) analysis with its own table/figure.
 7. Validates the constructed measures against Ritter's own published series (`IPOALL.xlsx`):
    IPO counts and first-day initial returns (see "Validation against Ritter" below).
+8. Reconstructs the analysis from CRSP **daily** data, aggregated up to monthly, so the IPO
+   month is included and a higher-frequency view is possible (see "Daily reconstruction" below).
+
+Stages `3b`/`4b`/`5b` (daily) run alongside the monthly stages `3`/`4`/`5`.
 
 Method choices (BHAR vs CAR, benchmark, windows, delisting, matching) are each argued in
 [`DECISIONS.md`](DECISIONS.md); a stage-by-stage narrative is in [`LOG.md`](LOG.md); and a
@@ -97,6 +101,29 @@ against his; full numbers in [`output/ritter_validation_table.md`](output/ritter
   −19.7% three-year BHAR headline.
 
 ![Validation against Ritter](output/ritter_validation_figure.png)
+
+## Daily reconstruction (issue #3)
+Because the monthly file misses the IPO month (above), stages `3b`/`4b`/`5b` pull CRSP
+**daily** returns, aggregate them up to monthly, and rebuild the analysis. Full numbers in
+[`output/daily_results_table.md`](output/daily_results_table.md).
+
+- **Consistency check passes.** Over the *same* window (months 1–36), the daily→monthly
+  reconstruction gives mean BHAR **−20.0%** vs the monthly analysis's **−19.7%** — agreement
+  to a fraction of a point confirms the daily pull and aggregation are sound.
+- **The IPO month is now included.** Daily CRSP carries a return from the first trading day,
+  so we can start the event clock at month 0. The fuller months 0–36 window gives mean BHAR
+  **−20.5%** (the recovered IPO-month return averages +1.5%) — the new-issues puzzle is
+  unchanged.
+- **Higher-frequency view.** A daily event-time CAAR over the first ~3 months shows the early
+  post-IPO drift at daily resolution (+2.6% by trading day 63).
+- **First-day underpricing still isn't recoverable** — even from daily data. CRSP has no
+  offer price, and the pop is mostly the overnight offer→open move; CRSP's first *secondary-
+  market* return averages just 0.5% vs Ritter's 17.3% (annual corr 0.33). Matching Ritter's
+  first-day return requires his offer-price-based data, not CRSP. This refines #1: the monthly
+  file misses the IPO month entirely; daily recovers the month but not the first-day pop —
+  either way the underpricing is outside the long-run window and doesn't drive the headline.
+
+![Daily reconstruction](output/ipo_daily_figure.png)
 
 ## What I'm least sure about (most likely to change the result)
 1. **Benchmark = market, not a size/B-M matched firm.** IPOs are small, high-growth firms;

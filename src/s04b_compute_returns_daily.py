@@ -20,7 +20,8 @@ Method mirrors s04 so the two are comparable:
 
 CAVEAT on matching Ritter's first-day return: even daily CRSP does not contain the
 offer price, and the underpricing pop is largely the overnight offer->open move that
-CRSP does not isolate (CRSP's first-day `ret` averages ~1% here, not Ritter's ~17%).
+CRSP does not isolate (CRSP's first secondary-market return averages ~0.5% here, not
+Ritter's ~17%).
 So daily data recovers the IPO *month* and the aftermarket, but NOT the first-day
 underpricing -- that still requires offer prices Ritter reports elsewhere. This is
 quantified in the output table.
