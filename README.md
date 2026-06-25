@@ -12,6 +12,15 @@ dollar in the average IPO grows to **$0.86 per dollar in the market** over three
 
 Full numbers: [`output/results_table.md`](output/results_table.md).
 
+**CAR cross-check.** A cumulative-abnormal-return (CAR, additive) analysis tells the same
+story: the mean **36-month CAAR is −17.8%** vs the VW market (cross-sectional *t* = −14.9;
+54.3% of IPOs negative). CAAR is small and positive for the first ~3 months (a brief
+post-IPO drift) then declines steadily. It is slightly less negative than BHAR because
+summing returns does not compound the typical IPO's losses (firm-level corr ≈ 0.61). See
+[`output/car_table.md`](output/car_table.md) and the figure below.
+
+![IPO CAR](output/ipo_car_figure.png)
+
 ---
 
 ## What this does
@@ -19,7 +28,8 @@ Full numbers: [`output/results_table.md`](output/results_table.md).
 2. Validates Ritter's permnos against CRSP and keeps U.S. common stock (`shrcd ∈ {10,11}`).
 3. Pulls CRSP monthly returns, delisting returns, and the market index (legacy SIZ tables).
 4. Computes delisting-adjusted, event-time buy-and-hold abnormal returns over months 1–36.
-5. Produces the results table and figure with skewness-adjusted and bootstrap inference.
+5. Produces the BHAR results table and figure with skewness-adjusted and bootstrap inference.
+6. Runs a companion cumulative-abnormal-return (CAR/CAAR) analysis with its own table/figure.
 
 Method choices (BHAR vs CAR, benchmark, windows, delisting, matching) are each argued in
 [`DECISIONS.md`](DECISIONS.md); a stage-by-stage narrative is in [`LOG.md`](LOG.md); and a

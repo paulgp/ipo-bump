@@ -14,7 +14,8 @@ all:
 	$(PY) -m src.s03_pull_crsp
 	$(PY) -m src.s04_compute_returns
 	$(PY) -m src.s05_results
-	@echo "DONE -> output/results_table.md, output/ipo_bhar_figure.png"
+	$(PY) -m src.s06_car_analysis
+	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/*.png"
 
 deps:
 	pip install -r requirements.txt

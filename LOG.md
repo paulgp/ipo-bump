@@ -73,6 +73,20 @@
   delisted). The headline BHAR is not subject to this (it uses each firm's full path /
   reinvestment).
 
+## Stage 6 — cumulative abnormal return (CAR) analysis
+- Added a dedicated CAR companion to the BHAR analysis. s04 now also saves the balanced
+  firm×event-month abnormal-return grid (`data/processed/eventtime_grid.parquet`), with the
+  monthly AR set to 0 after delisting (proceeds reinvested at the benchmark). s06 cumulates
+  it into per-firm CAR paths and averages to a CAAR with cross-sectional inference.
+- **Mean 36-month CAAR vs VW market = −17.8%** (cross-sectional t = −14.9; 54.3% of IPOs
+  negative); vs EW market −12.9%. The CAAR path is small/positive in months 1–3 (+1.1%,
+  t=5.6 — a brief post-IPO drift) then declines steadily; the balanced cross-section means
+  the path has no survivorship upturn in the tail.
+- CAAR (−17.8%) is less negative than mean BHAR (−19.7%) because additive cumulation does
+  not compound the typical IPO's losses; firm-level corr(CAR₃₆, BHAR₃₆) = 0.61.
+- Outputs: `output/car_table.{csv,md}`, `output/ipo_car_figure.png`. Both abnormal-return
+  measures agree on the sign and rough magnitude of the long-run underperformance.
+
 ## Open questions / things I'd check with more time
 - Style (size×B/M) matched-firm benchmark instead of the market (needs Compustat). Likely
   makes underperformance somewhat larger. This is the top reviewer item.

@@ -14,5 +14,6 @@ echo "== Stage 1: load Ritter events =="     ; python3 -m src.s01_load_ritter
 echo "== Stage 2: match to CRSP =="          ; python3 -m src.s02_match_crsp
 echo "== Stage 3: pull CRSP returns =="      ; python3 -m src.s03_pull_crsp
 echo "== Stage 4: compute BHAR/CAR =="       ; python3 -m src.s04_compute_returns
-echo "== Stage 5: table + figure =="         ; python3 -m src.s05_results
-echo "== DONE. See output/results_table.md and output/ipo_bhar_figure.png =="
+echo "== Stage 5: BHAR table + figure =="     ; python3 -m src.s05_results
+echo "== Stage 6: CAR analysis =="            ; python3 -m src.s06_car_analysis
+echo "== DONE. See output/results_table.md (BHAR), output/car_table.md (CAR), and the figures =="

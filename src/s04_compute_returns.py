@@ -126,6 +126,11 @@ def main():
     grid["traded"] = grid["ret_adj"].notna()
     # firm leg: actual return while trading, market return after delisting (reinvest)
     grid["firm_leg"] = grid["ret_adj"].where(grid["traded"], grid["vwretd"])
+    # fixed-horizon monthly abnormal return for the CAR analysis: while the firm trades
+    # AR = ret - benchmark; after delisting (proceeds reinvested at the benchmark) AR = 0,
+    # so every firm contributes at every horizon without a survivorship upturn.
+    grid["ar_vw"] = (grid["ret_adj"] - grid["vwretd"]).where(grid["traded"], 0.0)
+    grid["ar_ew"] = (grid["ret_adj"] - grid["ewretd"]).where(grid["traded"], 0.0)
 
     def agg(g):
         bhr_fix = (1 + g["firm_leg"]).prod() - 1            # fixed 36m, reinvested
@@ -161,6 +166,10 @@ def main():
     check((firm["last_event_month"] <= C.HORIZON_MONTHS).all(), "no look-ahead past 36m")
 
     firm.to_parquet(C.DATA_PROCESSED / "firm_bhar.parquet")
+
+    # Save the balanced firm x event-month abnormal-return grid for the CAR analysis (s06)
+    grid[["permno", "event_month", "ar_vw", "ar_ew", "traded"]].to_parquet(
+        C.DATA_PROCESSED / "eventtime_grid.parquet")
 
     # ---- 5. Event-time mean CAR path (for the figure) --------------------------
     # cumulative AR within firm, then average across firms present at each event month

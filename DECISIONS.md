@@ -102,6 +102,25 @@ Confidence**. Anything I am unsure about is flagged ⚠️.
 - **Confidence:** Medium-High. Every filter is logged in the attrition table so its effect
   is visible.
 
+## D3b. CAR analysis added alongside BHAR (stage 6)
+- **Choice:** Add a dedicated cumulative-abnormal-return analysis: `CAR_i(h) = Σ_{t≤h}
+  (r_it − r_bench,t)`, reported as the cross-sectional mean (CAAR) at horizons 1–36 months
+  with a 95% CI, by-decade, and vs the EW market. Computed on the **same balanced
+  fixed-horizon grid** as the primary BHAR, where the monthly abnormal return is set to 0
+  after a firm delists (proceeds reinvested at the benchmark). This keeps the cross-section
+  constant (N = 10,101) at every horizon, so the CAAR path has **no survivorship upturn** —
+  unlike a survivor-averaged event-time path.
+- **Alternatives rejected:** survivor-averaged CAAR (the tail rises mechanically as weak
+  firms delist — shown in the BHAR figure Panel A, which is why CAR gets its own clean
+  version); market-model CARs (no IPO estimation window, see D3).
+- **Why CAR differs from BHAR:** additive cumulation does not compound losses, so CAAR
+  (−17.8% at 36m) is less negative than mean BHAR (−19.7%); firm-level corr ≈ 0.61. CAR is
+  the better-behaved (less skewed) statistic, BHAR is the investor-experience statistic —
+  reporting both is the point.
+- **Inference caveat:** cross-sectional t-stats assume independence; IPOs cluster in
+  calendar time so these are indicative, and the BHAR bootstrap is the more conservative test.
+- **Confidence:** High.
+
 ## D8. Inference
 - **Choice:** Report the cross-sectional mean BHAR with a conventional t-stat and, because
   BHAR is right-skewed, a **bootstrap** of the mean and the skewness-adjusted t-stat
