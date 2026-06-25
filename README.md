@@ -1,0 +1,93 @@
+# The effect of going public on stock prices: long-run abnormal returns after IPOs
+
+**Headline estimate.** U.S. common-stock IPOs from Jay Ritter's IPO database, 1975–2021,
+earn a mean **3-year buy-and-hold abnormal return (BHAR) of −19.7%** relative to the CRSP
+value-weighted market (skewness-adjusted *t* = −7.2; bootstrap 95% CI [−23.2%, −16.1%]).
+The median IPO does far worse (−55.7%); 70.5% underperform the market. Equivalently, a
+dollar in the average IPO grows to **$0.86 per dollar in the market** over three years
+(wealth relative = 0.862). This is the "new-issues puzzle" (Ritter 1991; Loughran-Ritter
+1995): **going public is followed by significant long-run underperformance.**
+
+![IPO long-run performance](output/ipo_bhar_figure.png)
+
+Full numbers: [`output/results_table.md`](output/results_table.md).
+
+---
+
+## What this does
+1. Builds the event sample from Ritter's `IPO-age.xlsx` (offer dates + CRSP permnos).
+2. Validates Ritter's permnos against CRSP and keeps U.S. common stock (`shrcd ∈ {10,11}`).
+3. Pulls CRSP monthly returns, delisting returns, and the market index (legacy SIZ tables).
+4. Computes delisting-adjusted, event-time buy-and-hold abnormal returns over months 1–36.
+5. Produces the results table and figure with skewness-adjusted and bootstrap inference.
+
+Method choices (BHAR vs CAR, benchmark, windows, delisting, matching) are each argued in
+[`DECISIONS.md`](DECISIONS.md); a stage-by-stage narrative is in [`LOG.md`](LOG.md); and a
+sample-attrition table is written for every stage (`output/attrition_*.csv`).
+
+## Reproduce
+```bash
+pip install -r requirements.txt      # or: make deps
+./run.sh                             # or: make all
+```
+Outputs land in `output/`. Re-running is deterministic (bootstrap is seeded).
+
+### What a collaborator must supply
+- **Their own WRDS access.** Create a `.pgpass` file (libpq format, one line:
+  `host:port:dbname:user:password`, e.g. `wrds-pgdata.wharton.upenn.edu:9737:wrds:USER:PW`)
+  and either place it at `./.pgpass` or set `PGPASSFILE=/path/to/.pgpass`. **The `.pgpass`
+  file is git-ignored and must never be committed.**
+- **The Ritter file** is auto-downloaded from
+  <https://site.warrington.ufl.edu/ritter/ipo-data/> (`IPO-age.xlsx`); if the site is
+  unreachable, download it manually into `data/raw/`.
+- Raw WRDS extracts and the Ritter file are git-ignored (`data/`); only code, docs, and the
+  final figure/table are tracked.
+
+### Environment
+Python 3.11; pandas 2.x, numpy, matplotlib, scipy, psycopg2, openpyxl (see
+`requirements.txt`). CRSP monthly data on the WRDS instance used ran 1925-12 .. **2024-12**,
+which sets the 2021 sample cutoff (every cohort gets a full 36-month window).
+
+## How the Ritter→CRSP match was done
+Ritter's IPO-age file already contains a `CRSP Perm` (permno) for each IPO, so we match on
+**permno** — never tickers (which are recycled). We validate every permno against
+`crsp.msenames` and cross-check Ritter's CUSIP against CRSP `ncusip`. Match results:
+
+| step | N |
+|---|---|
+| Ritter rows (IPO-age) | 16,030 |
+| with a CRSP permno, 1975–2021, non-ADR, unique | 14,084 |
+| permno present in CRSP | 14,080 |
+| U.S. common stock (`shrcd ∈ {10,11}`) | 11,283 |
+| after $5 penny screen + ≥1 aftermarket month | **10,101** |
+
+CUSIP is sparse in Ritter (so it is not the key), but **conditional on Ritter carrying a
+CUSIP, 6-char issuer agreement with CRSP is 95.6%**, confirming the permnos are correct.
+
+## What I'm least sure about (most likely to change the result)
+1. **Benchmark = market, not a size/B-M matched firm.** IPOs are small, high-growth firms;
+   a style-matched benchmark (Loughran-Ritter's preferred control) typically shows *more*
+   underperformance than the market. Using the equal-weighted market already shrinks the
+   estimate to −9.6%, so the benchmark is the single biggest lever. A Compustat-based
+   size×book-to-market control firm is the natural next step.
+2. **Delisting-return handling.** We incorporate `dlret` and impute −30% for performance
+   delists missing it (Shumway 1997). This affects only 21 firms, and the realized-horizon
+   variant gives nearly the same answer (−19.1%), so this is unlikely to flip the result —
+   but it is the classic place survivorship bias hides.
+3. **BHAR vs CAR and skewness.** BHAR is right-skewed; the mean is sensitive to a few
+   extreme winners (winsorizing pushes it to −25.1%, the median to −55.7%). We report
+   skewness-adjusted and bootstrap inference, but a calendar-time-portfolio (Fama-French
+   alpha) cross-check would be the most decisive robustness test.
+
+## Closing summary
+Across 10,101 U.S. common-stock IPOs from Ritter's database (1975–2021), the average firm
+underperforms the CRSP value-weighted market by **19.7% over the three years after going
+public** (median −55.7%; wealth relative 0.86), a result that is statistically strong under
+skewness-adjusted and bootstrap inference and robust to the delisting treatment, the return
+horizon, winsorizing, and using cumulative rather than buy-and-hold abnormal returns. The
+three judgment calls a reviewer should check first: (1) **the benchmark** — market-adjusted
+rather than size/book-to-market matched, which is the choice most likely to move the number;
+(2) **the delisting-return convention** — incorporating `dlret` and imputing −30% for
+performance delists, the usual home of survivorship bias; and (3) **the abnormal-return
+construction** — fixed 36-month BHAR reinvesting delisting proceeds in the market, with the
+known right-skew of BHAR addressed via skewness-adjusted/bootstrap statistics.

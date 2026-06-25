@@ -24,4 +24,59 @@
 - Raw `IPO-age` rows: 16,030 (offer dates 1975-01-30 .. 2025-12-23). 14,998 carry a numeric
   CRSP Perm (93.6%). The file lacks offer price (see DECISIONS D1 caveat).
 
-(Subsequent stages appended below as scripts run.)
+## Stage 1 (cont.) — cleaned event sample
+- After parsing offer dates, requiring a Ritter-supplied permno, dropping ADRs (flag=2),
+  restricting to offer years 1975-2021, and de-duplicating permnos (keep earliest offer):
+  **14,084 events** -> `data/interim/ritter_events.parquet`. Full attrition in
+  `output/attrition_01_ritter.csv`.
+
+## Stage 2 — Ritter→CRSP validation & share-code filter
+- Pulled `crsp.msenames` for the 14,084 permnos (43,046 name rows). 4 permnos were not in
+  CRSP. For each permno picked the name record covering the offer date (else nearest).
+- **Match key is permno** (Ritter supplies it). CUSIP is only a validation diagnostic and is
+  sparse in Ritter (filled ~100% in the 1970s, ~52% in the 1980s, <15% later). Conditional
+  on Ritter carrying a CUSIP, **6-char issuer-CUSIP agreement = 95.6%** (8-char 77.9%; the
+  8-char gap is the 2-digit issue number, which differs harmlessly). This confirms the
+  permnos are right.
+- Applied `shrcd ∈ {10,11}`: dropped 2,797 securities — foreign common (12), closed-end
+  funds (14/44), REITs (18/48), units (70-75) — exactly the Loughran-Ritter exclusions.
+  **Final matched sample: 11,283** -> `matched_events.parquet`. See `output/match_report.txt`.
+
+## Stage 3 — CRSP extract
+- Pulled `crsp.msf` (1,259,667 monthly rows), `crsp.msedelist` (11,283 rows; one per
+  permno, of which 1,930 are code 100 = still active), and `crsp.msi` (600 market-index
+  months). `ret`/`dlret` coerced to numeric (CRSP missing-codes -> NaN). Stored in
+  `data/interim/`.
+
+## Stage 4 — returns, event time, BHAR/CAR
+- Delisting returns combined into the monthly series as (1+ret)(1+dlret)-1 in the delist
+  month. Performance-related delists (codes 500, 520-584) missing `dlret` imputed at -0.30
+  (21 firms); other missing `dlret` set to 0 (8 firms). 0 synthetic delist rows needed (CRSP
+  already carries the delisting-month partial return).
+- Penny screen on first observed |prc| ≥ $5 dropped 1,161; all firms had a CRSP price.
+- Event time = calendar-month offset from offer month; kept months 1-36 (month 0 excluded).
+  Benchmark merged by calendar month-end. Primary BHAR uses a fixed 36-month horizon,
+  reinvesting delisting proceeds in the VW market; realized-horizon BHAR kept as robustness.
+- **Final estimation sample: 10,101 IPOs** (7,953 trade the full 36 months). Mean 3-year
+  BHAR vs VW market = **-19.7%**, median **-55.7%**. Attrition: `output/attrition_04_returns.csv`.
+
+## Stage 5 — inference, table, figure
+- Mean 3-year BHAR vs VW = **-19.7%**, conventional t = -10.9, skewness-adjusted t
+  (Lyon-Barber-Tsai) = -7.2, bootstrap 95% CI [-23.2%, -16.1%]. 70.5% of IPOs underperform.
+  Wealth relative = 0.862 (IPO 3-yr BHR 22.6% vs market 42.3%).
+- Robustness all negative: EW benchmark -9.6%, realized-horizon -19.1%, survivors-only
+  -17.8%, winsorized -25.1%, CAR -17.8%. VC-backed (-15.8%) underperform less than non-VC
+  (-21.4%), consistent with Brav-Gompers (1997).
+- Outputs: `output/results_table.{csv,md}`, `output/ipo_bhar_figure.png`.
+- NOTE for the figure's Panel A: the event-time CAR path averages across firms *present* at
+  each month, so the upturn after ~month 31 is a survivorship artifact (weak firms have
+  delisted). The headline BHAR is not subject to this (it uses each firm's full path /
+  reinvestment).
+
+## Open questions / things I'd check with more time
+- Style (size×B/M) matched-firm benchmark instead of the market (needs Compustat). Likely
+  makes underperformance somewhat larger. This is the top reviewer item.
+- Sensitivity of the result to the -30% delisting imputation (affects only 21 firms, so
+  small) and to the penny screen.
+- Calendar-time portfolio (Fama-French / Carhart alpha) as an alternative that weights each
+  month equally and is robust to cross-sectional correlation.

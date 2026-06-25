@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Single entry point: reproduces the table and figure from scratch.
+# Requires: a WRDS account reachable via a .pgpass file, and Python deps
+# (pip install -r requirements.txt). The Ritter file is auto-downloaded.
+#
+# Point libpq at your .pgpass (host:port:dbname:user:password). Defaults to the
+# repo-local ./.pgpass if PGPASSFILE is unset.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PGPASSFILE="${PGPASSFILE:-$(pwd)/.pgpass}"
+
+echo "== Stage 0: fetch Ritter data =="      ; python3 -m src.s00_download_ritter
+echo "== Stage 1: load Ritter events =="     ; python3 -m src.s01_load_ritter
+echo "== Stage 2: match to CRSP =="          ; python3 -m src.s02_match_crsp
+echo "== Stage 3: pull CRSP returns =="      ; python3 -m src.s03_pull_crsp
+echo "== Stage 4: compute BHAR/CAR =="       ; python3 -m src.s04_compute_returns
+echo "== Stage 5: table + figure =="         ; python3 -m src.s05_results
+echo "== DONE. See output/results_table.md and output/ipo_bhar_figure.png =="

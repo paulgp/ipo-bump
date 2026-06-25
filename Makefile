@@ -1,0 +1,24 @@
+# Reproduce the IPO long-run abnormal-return analysis end to end.
+# Usage:  make all            (runs everything; needs WRDS .pgpass + deps)
+#         make deps           (install Python dependencies)
+# Override the credentials file with:  make all PGPASSFILE=/path/to/.pgpass
+PGPASSFILE ?= $(CURDIR)/.pgpass
+export PGPASSFILE
+PY = python3
+
+.PHONY: all deps clean
+all:
+	$(PY) -m src.s00_download_ritter
+	$(PY) -m src.s01_load_ritter
+	$(PY) -m src.s02_match_crsp
+	$(PY) -m src.s03_pull_crsp
+	$(PY) -m src.s04_compute_returns
+	$(PY) -m src.s05_results
+	@echo "DONE -> output/results_table.md, output/ipo_bhar_figure.png"
+
+deps:
+	pip install -r requirements.txt
+
+clean:
+	rm -f data/interim/*.parquet data/processed/*.parquet
+	@echo "cleaned interim/processed data (raw and outputs kept)"
