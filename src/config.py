@@ -28,6 +28,16 @@ RITTER_IPOALL_FILE = DATA_RAW / "IPOALL.xlsx"
 RITTER_IPOALL_SHEET = "IPOALL"
 RITTER_IPOALL_URL = "https://site.warrington.ufl.edu/ritter/files/IPOALL.xlsx"
 
+# Ritter's 1975-1984 firm-level IPO database ("IPO2609"), the only public Ritter file
+# that carries per-firm OFFER PRICES. Used by s08 to recover true first-day returns.
+# Prices are stored as scaled integers: op (offer price) = value/1e3, pr1 (first
+# aftermarket price) = value/1e5; perm = CRSP permno (999 if not CRSP-listed).
+RITTER_IPO2609_FILE = DATA_RAW / "IPO2609.xls"
+RITTER_IPO2609_SHEET = "ipo2609"
+RITTER_IPO2609_URL = "https://site.warrington.ufl.edu/ritter/files/2016/01/IPO2609.xls"
+IPO2609_OP_SCALE = 1e3       # op  format 7.3  -> dollars = op / 1e3
+IPO2609_PR1_SCALE = 1e5      # pr1 format 9.5  -> dollars = pr1 / 1e5
+
 # ---------------------------------------------------------------------------
 # WRDS connection — credentials come from a .pgpass file, never from code.
 # Point libpq at the repo-local .pgpass via PGPASSFILE, or rely on ~/.pgpass.

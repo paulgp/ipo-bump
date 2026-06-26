@@ -124,6 +124,24 @@
 - Outputs: `output/daily_results_table.{csv,md}`, `output/ipo_daily_figure.png`,
   `output/attrition_04b_daily.csv`; processed `firm_bhar_daily.parquet`, `daily_caar_path.parquet`.
 
+## Stages 8/9 — first-day returns via offer prices (follow-up to #1/#3)
+- #1/#3 pinned the gap on the missing **offer price**. Stage 8 brings it in from Ritter's
+  `IPO2609.xls` (his only public file with per-firm offer prices, 1975-84). The offer price
+  splices cleanly onto our CRSP first-day close (Ritter `pr1` vs CRSP close corr 0.995), and
+  the recovered first-day return is 9.7% (median 2.7%) over 1,163 firms — matching Ritter's
+  own 8.3% (corr 0.96) — vs the CRSP-only 0.4% (corr 0.12). Confirms the pop is the
+  offer→open move, outside CRSP.
+- Stage 9 extends past 1984 with Capital IQ (`ciq.wrds_offerings.eqtypuboffr1dayretpct`),
+  linked permno→gvkey (CCM)→CIQ companyid. ~2,200 firms (mostly 1996+). Annual median tracks
+  Ritter IPOALL (corr 0.50). The CIQ field has a clean median (~12%) but a junk tail (raw
+  means in the millions of %), so we screen |fdr|>300%/<-95% and report median + winsorized
+  mean, never the raw mean. CRSP-only first-day for the same firms ≈0% (corr 0.01).
+- s00 now also downloads IPO2609.xls. No public Ritter offer-price file exists for 1985+
+  (proprietary SDC-derived DB); SDC New Issues isn't licensed on this WRDS instance; the open
+  alternative is parsing SEC 424B filings (1996+).
+- Outputs: `output/offer_price_table.{csv,md}` + `ipo_offer_price_figure.png` (stage 8);
+  `output/capitaliq_table.{csv,md}` + `ipo_capitaliq_figure.png` (stage 9).
+
 ## Open questions / things I'd check with more time
 - Style (size×B/M) matched-firm benchmark instead of the market (needs Compustat). Likely
   makes underperformance somewhat larger. This is the top reviewer item.

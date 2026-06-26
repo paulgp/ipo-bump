@@ -4,4 +4,6 @@ numpy>=1.24
 matplotlib>=3.7
 psycopg2-binary>=2.9
 openpyxl>=3.1        # read Ritter .xlsx
+xlrd>=2.0.1          # read Ritter's legacy .xls (IPO2609)
 scipy>=1.10          # t-statistics
+tabulate>=0.9        # DataFrame.to_markdown

@@ -19,7 +19,9 @@ all:
 	$(PY) -m src.s05b_daily_results
 	$(PY) -m src.s06_car_analysis
 	$(PY) -m src.s07_validate_ritter
-	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/daily_results_table.md (issue #3), output/ritter_validation_table.md (issue #1), output/*.png"
+	$(PY) -m src.s08_ritter_offer_price
+	$(PY) -m src.s09_capitaliq_firstday
+	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/daily_results_table.md (issue #3), output/ritter_validation_table.md (issue #1), output/offer_price_table.md + output/capitaliq_table.md (first-day returns), output/*.png"
 
 deps:
 	pip install -r requirements.txt

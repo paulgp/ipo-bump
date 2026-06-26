@@ -34,6 +34,9 @@ summing returns does not compound the typical IPO's losses (firm-level corr ≈ 
    IPO counts and first-day initial returns (see "Validation against Ritter" below).
 8. Reconstructs the analysis from CRSP **daily** data, aggregated up to monthly, so the IPO
    month is included and a higher-frequency view is possible (see "Daily reconstruction" below).
+9. Recovers **true first-day (initial) returns** by bringing in IPO **offer prices** — from
+   Ritter's 1975–84 `IPO2609.xls` (stage 8) and Capital IQ for the modern era (stage 9). See
+   "First-day returns via offer prices" below.
 
 Stages `3b`/`4b`/`5b` (daily) run alongside the monthly stages `3`/`4`/`5`.
 
@@ -124,6 +127,34 @@ Because the monthly file misses the IPO month (above), stages `3b`/`4b`/`5b` pul
   either way the underpricing is outside the long-run window and doesn't drive the headline.
 
 ![Daily reconstruction](output/ipo_daily_figure.png)
+
+## First-day returns via offer prices
+Issues #1/#3 showed the one thing CRSP lacks is the **offer price**, so the offer→first-close
+underpricing pop is invisible to CRSP at any frequency. Stages 8–9 bring the offer price in.
+
+**Stage 8 — Ritter `IPO2609.xls` (1975–84).** The only public Ritter file with per-firm offer
+prices. Splicing its offer price onto the CRSP first-day close we already pull recovers a true
+first-day return of **9.7%** (median 2.7%) over 1,163 firms — matching Ritter's own
+**8.3%** (corr 0.96) — versus the CRSP-only first-day return of **0.4%** (corr with Ritter
+just 0.12). Ritter's first aftermarket price equals our CRSP first close (corr 0.995), so the
+splice is clean. Numbers: [`output/offer_price_table.md`](output/offer_price_table.md).
+
+![Offer-price first-day returns](output/ipo_offer_price_figure.png)
+
+**Stage 9 — Capital IQ (post-1984).** Ritter posts no offer prices after 1984, so for the
+modern era we use Capital IQ's ready-made first-day return (`eqtypuboffr1dayretpct`), linked to
+our sample via permno→gvkey→CIQ companyid (≈2,200 firms, mostly 1996+). Its annual **median**
+first-day return tracks Ritter's IPOALL series (corr 0.50); the field has a clean median
+(~12%) but a junk tail, so we screen outliers and report the median and a winsorized mean,
+never the raw mean. CRSP-only first-day returns for the same firms are ~0% (corr 0.01 with
+CIQ) — the pop is still outside CRSP. Numbers:
+[`output/capitaliq_table.md`](output/capitaliq_table.md).
+
+![Capital IQ first-day returns](output/ipo_capitaliq_figure.png)
+
+**Still missing:** a full-sample offer-price source for **1985–present**. Ritter's full
+database is proprietary (SDC-derived); SDC New Issues isn't licensed on this WRDS instance;
+the open path would be parsing SEC 424B prospectuses (1996+).
 
 ## What I'm least sure about (most likely to change the result)
 1. **Benchmark = market, not a size/B-M matched firm.** IPOs are small, high-growth firms;
