@@ -35,8 +35,8 @@ summing returns does not compound the typical IPO's losses (firm-level corr ≈ 
 8. Reconstructs the analysis from CRSP **daily** data, aggregated up to monthly, so the IPO
    month is included and a higher-frequency view is possible (see "Daily reconstruction" below).
 9. Recovers **true first-day (initial) returns** by bringing in IPO **offer prices** — from
-   Ritter's 1975–84 `IPO2609.xls` (stage 8) and Capital IQ for the modern era (stage 9). See
-   "First-day returns via offer prices" below.
+   Ritter's 1975–84 `IPO2609.xls` (stage 8), Capital IQ (stage 9), and parsed **SEC 424B
+   prospectuses** for 1996+ (stage 10). See "First-day returns via offer prices" below.
 
 Stages `3b`/`4b`/`5b` (daily) run alongside the monthly stages `3`/`4`/`5`.
 
@@ -152,9 +152,22 @@ CIQ) — the pop is still outside CRSP. Numbers:
 
 ![Capital IQ first-day returns](output/ipo_capitaliq_figure.png)
 
-**Still missing:** a full-sample offer-price source for **1985–present**. Ritter's full
-database is proprietary (SDC-derived); SDC New Issues isn't licensed on this WRDS instance;
-the open path would be parsing SEC 424B prospectuses (1996+).
+**Stage 10 — SEC 424B prospectuses (1996+).** The authoritative source: the final Rule
+424(b) prospectus carries the offer price on its cover. We map each IPO permno→gvkey→CIK
+(Compustat), pull the firm's filings from EDGAR, take the 424B nearest the offer date, and
+parse the offer price off the cover (filings cached under `data/interim/edgar/`). We parsed an
+offer price for **2,171 of 2,566** (85%) 1996–2021 IPOs with a CIK — **2,110 kept** after a
+plausibility screen (82% overall; **94% for 2010–2021**). Splicing the offer price onto the
+CRSP first-day close yields a true first-day return whose **annual mean tracks Ritter's IPOALL
+series with corr 0.80** (median first-day return 11.8%) — far better than Capital IQ (0.50) or
+CRSP-only (~0). This is the cleanest path for 1996–present and the natural complement to
+Ritter's 1975–84 file. Numbers: [`output/edgar_table.md`](output/edgar_table.md).
+
+![EDGAR first-day returns](output/ipo_edgar_figure.png)
+
+**Still missing:** offer prices for **1985–1995** (before EDGAR's electronic coverage and
+after Ritter's IPO2609). The remaining options are licensed SDC New Issues (not on this WRDS
+instance) or hand-keyed sources.
 
 ## What I'm least sure about (most likely to change the result)
 1. **Benchmark = market, not a size/B-M matched firm.** IPOs are small, high-growth firms;

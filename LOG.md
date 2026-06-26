@@ -142,6 +142,27 @@
 - Outputs: `output/offer_price_table.{csv,md}` + `ipo_offer_price_figure.png` (stage 8);
   `output/capitaliq_table.{csv,md}` + `ipo_capitaliq_figure.png` (stage 9).
 
+## Stage 10 — IPO offer prices from SEC 424B prospectuses (1996+)
+- Closes the post-1984 offer-price gap with the authoritative free source: the final Rule
+  424(b) prospectus, whose cover carries the offer price. Map permno→gvkey (CCM)→CIK
+  (Compustat; 96% coverage for 1996+), pull EDGAR submissions, take the 424B nearest the
+  offer date, parse the offer price, and splice it onto the CRSP first-day close.
+- Engineering: read both `filings.recent` and the older `filings.files` shards (prolific
+  filers push their IPO 424B out of recent); Range-fetch only the first ~800 KB (the cover);
+  cache every request under `data/interim/edgar/` (re-runs are cheap/resumable); one
+  descriptive User-Agent and <10 req/s per SEC fair-access; plausibility-screen the parsed
+  price against the CRSP close to drop parse errors.
+- Result: parsed offer prices for 2,171/2,566 (85%) 1996-2021 IPOs with a CIK; 2,110 kept
+  after the plausibility screen (82% overall, 94% for 2010-2021). The annual mean first-day
+  return tracks Ritter IPOALL with corr 0.80 (median 11.8%) — vs Capital IQ 0.50 and
+  CRSP-only ~0. Two bugs fixed mid-run: the pre-2001 full-submission .txt fallback URL
+  (dashed accession at the CIK level, not the no-dash folder) and the 1990s fixed-width
+  "Price to Public ... $X" table format the parser hadn't handled.
+- Still open: 1985-1995 (before EDGAR e-coverage, after Ritter IPO2609) — needs licensed SDC
+  or hand-keyed data.
+- Outputs: `data/processed/edgar_offer_prices.parquet`, `output/edgar_table.{csv,md}`,
+  `output/ipo_edgar_figure.png`.
+
 ## Open questions / things I'd check with more time
 - Style (size×B/M) matched-firm benchmark instead of the market (needs Compustat). Likely
   makes underperformance somewhat larger. This is the top reviewer item.

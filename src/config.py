@@ -92,3 +92,19 @@ DAILY_PULL_MONTHS = 40       # per-firm daily window: offer .. offer+40 months
 HFREQ_TRADING_DAYS = 63      # high-frequency CAAR horizon (~3 months of trading days)
 DAILY_PULL_BATCH = 1500      # permnos per WRDS query (bounded VALUES-join)
 CRSP_DAILY_MAX = "2024-12-31"
+
+# ---------------------------------------------------------------------------
+# SEC EDGAR 424B prospectus crawl (stage 10) -- recover IPO offer prices for the
+# 1996+ era (the gap Ritter's IPO2609 (<=1984) and Capital IQ leave). EDGAR's
+# electronic filing coverage effectively begins in 1996.
+# ---------------------------------------------------------------------------
+EDGAR_START_YEAR = 1996
+EDGAR_DIR = DATA_INTERIM / "edgar"           # on-disk cache (git-ignored)
+# SEC fair-access policy requires a descriptive User-Agent with a contact address.
+EDGAR_UA = "ipo-bump research (paulgp@gmail.com)"
+EDGAR_SLEEP = 0.12                           # seconds between requests (<10/s SEC cap)
+EDGAR_DOC_BYTES = 800_000                    # Range-fetch only the cover (cuts bandwidth)
+EDGAR_DATE_WINDOW = 14                       # 424B must be within N days of the offer date
+# Accept a parsed offer price only if CRSP first-day close / offer is in this band
+# (screens parse errors -- e.g. grabbing an underwriting discount instead of the price).
+EDGAR_FDR_LO, EDGAR_FDR_HI = -0.85, 4.0

@@ -21,6 +21,7 @@ all:
 	$(PY) -m src.s07_validate_ritter
 	$(PY) -m src.s08_ritter_offer_price
 	$(PY) -m src.s09_capitaliq_firstday
+	$(PY) -m src.s10_edgar_offer_price
 	@echo "DONE -> output/results_table.md (BHAR), output/car_table.md (CAR), output/daily_results_table.md (issue #3), output/ritter_validation_table.md (issue #1), output/offer_price_table.md + output/capitaliq_table.md (first-day returns), output/*.png"
 
 deps:
