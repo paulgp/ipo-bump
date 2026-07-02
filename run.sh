@@ -23,4 +23,5 @@ echo "== Stage 7: validate vs Ritter =="      ; python3 -m src.s07_validate_ritt
 echo "== Stage 8: Ritter offer-price first-day =="; python3 -m src.s08_ritter_offer_price
 echo "== Stage 9: Capital IQ first-day =="     ; python3 -m src.s09_capitaliq_firstday
 echo "== Stage 10: SEC 424B offer prices =="   ; python3 -m src.s10_edgar_offer_price
-echo "== DONE. See output/results_table.md (BHAR), output/car_table.md (CAR), output/daily_results_table.md (issue #3), output/ritter_validation_table.md (issue #1), output/offer_price_table.md + output/capitaliq_table.md (first-day returns), and the figures =="
+echo "== Stage 11: unified first-day series ==" ; python3 -m src.s11_unified_firstday
+echo "== DONE. See output/results_table.md (BHAR), output/car_table.md (CAR), output/daily_results_table.md (issue #3), output/ritter_validation_table.md (issue #1), first-day returns: output/offer_price_table.md + output/capitaliq_table.md + output/edgar_table.md + output/unified_firstday_table.md, and the figures =="

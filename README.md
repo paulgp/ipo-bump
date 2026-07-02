@@ -37,6 +37,8 @@ summing returns does not compound the typical IPO's losses (firm-level corr ≈ 
 9. Recovers **true first-day (initial) returns** by bringing in IPO **offer prices** — from
    Ritter's 1975–84 `IPO2609.xls` (stage 8), Capital IQ (stage 9), and parsed **SEC 424B
    prospectuses** for 1996+ (stage 10). See "First-day returns via offer prices" below.
+10. Unifies those three sources into one per-IPO first-day-return series with provenance
+   (stage 11) → `data/processed/firstday_returns.parquet`.
 
 Stages `3b`/`4b`/`5b` (daily) run alongside the monthly stages `3`/`4`/`5`.
 
@@ -156,14 +158,27 @@ CIQ) — the pop is still outside CRSP. Numbers:
 424(b) prospectus carries the offer price on its cover. We map each IPO permno→gvkey→CIK
 (Compustat), pull the firm's filings from EDGAR, take the 424B nearest the offer date, and
 parse the offer price off the cover (filings cached under `data/interim/edgar/`). We parsed an
-offer price for **2,171 of 2,566** (85%) 1996–2021 IPOs with a CIK — **2,110 kept** after a
-plausibility screen (82% overall; **94% for 2010–2021**). Splicing the offer price onto the
+offer price for **4,572 of 5,444** (84%) 1996–2021 IPOs with a CIK — **4,429 kept** after a
+plausibility screen (81% overall; **92% for 2010–2021**). Splicing the offer price onto the
 CRSP first-day close yields a true first-day return whose **annual mean tracks Ritter's IPOALL
-series with corr 0.80** (median first-day return 11.8%) — far better than Capital IQ (0.50) or
-CRSP-only (~0). This is the cleanest path for 1996–present and the natural complement to
-Ritter's 1975–84 file. Numbers: [`output/edgar_table.md`](output/edgar_table.md).
+series with corr 0.80** — far better than Capital IQ (0.50) or CRSP-only (~0). This is the
+cleanest path for 1996–present and the natural complement to Ritter's 1975–84 file. (The
+permno→CIK link uses the CCM link *nearest* the offer date, not one required valid *at* it —
+an IPO's Compustat link usually starts at its first fiscal year-end, so the strict version
+dropped ~half the firms.) Numbers: [`output/edgar_table.md`](output/edgar_table.md).
 
 ![EDGAR first-day returns](output/ipo_edgar_figure.png)
+
+**Stage 11 — unified series.** Stitches the three offer-price sources into one per-IPO
+first-day return, best-source-per-firm (Ritter 1975–84 → SEC 424B 1996+ → Capital IQ fallback),
+in [`data/processed/firstday_returns.parquet`](data/processed) alongside the CRSP-only first-day
+return and the provenance of each value. Coverage: **6,122 of 10,231** analysis IPOs (60%
+overall, but **97% of 1975–84, 87% of 1996–2009, 97% of 2010–21** — the 60% is dragged down
+only by the 1985–95 gap). Independent cross-check: SEC 424B and Capital IQ agree at **corr 0.70**
+on 3,808 overlapping firms. Numbers:
+[`output/unified_firstday_table.md`](output/unified_firstday_table.md).
+
+![Unified first-day returns](output/ipo_firstday_unified_figure.png)
 
 **Still missing:** offer prices for **1985–1995** (before EDGAR's electronic coverage and
 after Ritter's IPO2609). The remaining options are licensed SDC New Issues (not on this WRDS

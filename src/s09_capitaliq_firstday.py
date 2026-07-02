@@ -55,11 +55,15 @@ def pull_ciq_firstday(ev: pd.DataFrame) -> pd.DataFrame:
     ccm["linkdt"] = pd.to_datetime(ccm["linkdt"])
     ccm["linkenddt"] = pd.to_datetime(ccm["linkenddt"]).fillna(pd.Timestamp("2030-01-01"))
 
-    # permno -> gvkey, valid at the offer date
-    e = ev.merge(ccm, on="permno", how="inner")
-    e = e[(e["offer_date"] >= e["linkdt"]) & (e["offer_date"] <= e["linkenddt"])]
-    # gvkey -> companyid
-    e = e.merge(gv.drop_duplicates("gvkey"), on="gvkey", how="inner")
+    # permno -> gvkey -> companyid, choosing the CCM link NEAREST the offer date
+    # (an IPO's Compustat link often starts after the offer, so a strict valid-at-offer
+    # filter drops ~half the firms; nearest-link recovers them).
+    e = (ev.merge(ccm, on="permno", how="inner")
+         .merge(gv.drop_duplicates("gvkey"), on="gvkey", how="inner"))
+    before = (e["linkdt"] - e["offer_date"]).dt.days.clip(lower=0)
+    after = (e["offer_date"] - e["linkenddt"]).dt.days.clip(lower=0)
+    e["_dist"] = before + after
+    e = e.sort_values(["permno", "_dist"]).drop_duplicates("permno")
 
     # companyid -> IPO offering, choose the one whose year is nearest the offer year
     off["oyear"] = off["closed"].dt.year.fillna(off["announced"].dt.year)

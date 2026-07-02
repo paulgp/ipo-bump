@@ -100,9 +100,15 @@ def build_cik_map() -> pd.DataFrame:
     comp["gvkey"] = comp["gvkey"].astype(str).str.zfill(6)
     ccm["linkdt"] = pd.to_datetime(ccm["linkdt"])
     ccm["linkenddt"] = pd.to_datetime(ccm["linkenddt"]).fillna(pd.Timestamp("2030-01-01"))
-    e = ev.merge(ccm, on="permno", how="inner")
-    e = e[(e["offer_date"] >= e["linkdt"]) & (e["offer_date"] <= e["linkenddt"])]
-    e = e.merge(comp, on="gvkey", how="inner")
+    # Pick the CCM link NEAREST the offer date (distance 0 if the offer falls inside the
+    # link window). An IPO's Compustat link often starts at the first fiscal year-end,
+    # i.e. after the offer date, so a strict "valid at the offer date" filter would drop
+    # ~half the IPOs; nearest-link recovers them while keeping the right gvkey.
+    e = ev.merge(ccm, on="permno", how="inner").merge(comp, on="gvkey", how="inner")
+    before = (e["linkdt"] - e["offer_date"]).dt.days.clip(lower=0)
+    after = (e["offer_date"] - e["linkenddt"]).dt.days.clip(lower=0)
+    e["_dist"] = before + after
+    e = e.sort_values(["permno", "_dist"]).drop_duplicates("permno")
     e["cik"] = pd.to_numeric(e["cik"], errors="coerce").astype("Int64")
     return e.dropna(subset=["cik"]).drop_duplicates("permno")[
         ["permno", "offer_date", "offer_year", "name", "cik"]]

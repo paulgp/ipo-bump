@@ -152,12 +152,28 @@
   cache every request under `data/interim/edgar/` (re-runs are cheap/resumable); one
   descriptive User-Agent and <10 req/s per SEC fair-access; plausibility-screen the parsed
   price against the CRSP close to drop parse errors.
-- Result: parsed offer prices for 2,171/2,566 (85%) 1996-2021 IPOs with a CIK; 2,110 kept
-  after the plausibility screen (82% overall, 94% for 2010-2021). The annual mean first-day
-  return tracks Ritter IPOALL with corr 0.80 (median 11.8%) — vs Capital IQ 0.50 and
-  CRSP-only ~0. Two bugs fixed mid-run: the pre-2001 full-submission .txt fallback URL
-  (dashed accession at the CIK level, not the no-dash folder) and the 1990s fixed-width
-  "Price to Public ... $X" table format the parser hadn't handled.
+- Result: parsed offer prices for 4,572/5,444 (84%) 1996-2021 IPOs with a CIK; 4,429 kept
+  after the plausibility screen (81% overall, 92% for 2010-2021). The annual mean first-day
+  return tracks Ritter IPOALL with corr 0.80 — vs Capital IQ 0.50 and CRSP-only ~0. Three
+  fixes: the pre-2001 full-submission .txt fallback URL (dashed accession at the CIK level,
+  not the no-dash folder); the 1990s fixed-width "Price to Public ... $X" table parser; and
+  the permno->CIK link now uses the CCM link NEAREST the offer date (an IPO's Compustat link
+  usually starts at its first fiscal year-end, so requiring it valid AT the offer date
+  dropped ~half the firms: CIK coverage 46% -> 98%, kept offer prices 2,110 -> 4,429).
+
+## Stage 11 — unified first-day return series (stitch stages 8-10)
+- One per-IPO offer-price-based first-day return, best-source-per-firm: Ritter IPO2609
+  (1975-84) > SEC 424B (1996+) > Capital IQ (fallback), kept separate from the CRSP-only
+  first-day return with a `source` provenance column. Output:
+  `data/processed/firstday_returns.parquet`.
+- Coverage: 6,122/10,231 (60%) analysis IPOs — 97% of 1975-84, 87% of 1996-2009, 97% of
+  2010-21; the 60% overall is dragged down only by the structural 1985-95 gap (2%).
+- Independent cross-check: SEC 424B (offer->close) vs Capital IQ (reported) agree at corr
+  0.70 on 3,808 overlapping firms — strong evidence the relaxed CIK linkage is correct.
+- Composition note: our sample keeps SPACs (shrcd 10/11, >=$5), which IPO at ~$10 and trade
+  flat (~0% first-day), so the post-2010 MEDIAN sits below Ritter's SPAC-excluding series;
+  the mean and annual co-movement (unified vs IPOALL corr 0.65) are unaffected.
+- Outputs: `output/unified_firstday_table.{csv,md}`, `output/ipo_firstday_unified_figure.png`.
 - Still open: 1985-1995 (before EDGAR e-coverage, after Ritter IPO2609) — needs licensed SDC
   or hand-keyed data.
 - Outputs: `data/processed/edgar_offer_prices.parquet`, `output/edgar_table.{csv,md}`,
